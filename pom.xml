@@ -3,7 +3,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>es.gossan</groupId>
     <artifactId>gosAlea</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>GosAlea</name>
     <description>Integración con los servicios de Alea</description>
 
