@@ -1,6 +1,8 @@
 package es.gossan.alea.felix.rest;
 
 import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -155,8 +157,8 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         try {
-            response = RESTClient.get.doRequest(request.getToken(),
-                    request.getUrlBase() + "/customer?external_id=" + request.getCliente().getExternal_id());
+            response = RESTClient.get.doRequest(request.getToken(), request.getUrlBase() + "/customer?external_id="
+                    + URLEncoder.encode(request.getCliente().getExternal_id(), StandardCharsets.UTF_8.toString()));
         } catch (Exception e) {
             throw new RESTAleaException(e);
         }
