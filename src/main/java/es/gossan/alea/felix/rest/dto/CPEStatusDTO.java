@@ -15,7 +15,7 @@ public class CPEStatusDTO implements Serializable {
     private static final long serialVersionUID = -1150924901674482359L;
 
     private Long slot;
-    private Map<String, String> ipv6s_from_dhcp;
+    private Map<String, List<String>> ipv6s_from_dhcp;
     private CPEExtendedStatusDTO _extended_status;
     private Long ont_id;
     private Map<String, String> ips_from_dhcp;
@@ -158,11 +158,11 @@ public class CPEStatusDTO implements Serializable {
         this.id = id;
     }
 
-    public Map<String, String> getIpv6s_from_dhcp() {
+    public Map<String, List<String>> getIpv6s_from_dhcp() {
         return ipv6s_from_dhcp;
     }
 
-    public void setIpv6s_from_dhcp(Map<String, String> ipv6s_from_dhcp) {
+    public void setIpv6s_from_dhcp(Map<String, List<String>> ipv6s_from_dhcp) {
         this.ipv6s_from_dhcp = ipv6s_from_dhcp;
     }
 }
