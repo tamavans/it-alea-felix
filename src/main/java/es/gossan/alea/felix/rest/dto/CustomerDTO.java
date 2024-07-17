@@ -3,7 +3,7 @@ package es.gossan.alea.felix.rest.dto;
 import java.io.Serializable;
 import java.util.Collection;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 /**
  * json: { "product_package_groups": ["http:\/\/localhost:9005\/lab\/product_package_group\/6d8506f"], "surname": “Gomez”, "name": "José",

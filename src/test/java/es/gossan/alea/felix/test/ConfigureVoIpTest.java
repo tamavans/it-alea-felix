@@ -5,10 +5,11 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
 
-import org.codehaus.jackson.map.DeserializationConfig;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.type.TypeReference;
 import org.junit.Test;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.alea.felix.rest.FacadeFelix;
 import es.gossan.alea.felix.rest.dto.ConfigurationVoIpDTO;
@@ -33,7 +34,7 @@ public class ConfigureVoIpTest {
                 + "                               {\"default_value\": false, \"value\": \"int\", \"label\": \"int\"}]}}\n" + "\n" + "";
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         ConfigurationVoIpDTO configure = mapper.readValue(responseServer, new TypeReference<ConfigurationVoIpDTO>() {
         });
 

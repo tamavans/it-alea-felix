@@ -6,13 +6,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.DeserializationConfig;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.type.TypeReference;
 
-import com.sun.jersey.api.client.ClientResponse;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.alea.felix.rest.dto.CPEStatusDTO;
 import es.gossan.alea.felix.rest.dto.ConfigurationVoIpDTO;
@@ -53,22 +54,22 @@ public class FacadeFelix implements IFacadeAlea {
 
     public List<CustomerDTO> listarTodosCliente(RequestCustomer request) throws RESTAleaException {
         List<CustomerDTO> list = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         validar(request);
 
         response = RESTClient.get.doRequest(request.getToken(), request.getUrlBase() + "/customer");
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    list = mapper.readValue(response.getEntityInputStream(), new TypeReference<List<CustomerDTO>>() {
+                    list = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), new TypeReference<List<CustomerDTO>>() {
                     });
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
@@ -77,7 +78,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -90,7 +91,7 @@ public class FacadeFelix implements IFacadeAlea {
 
     public CustomerDTO obtenerCliente(RequestCustomer request) throws RESTAleaException {
         CustomerDTO item = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         if (request == null || request.getToken() == null || request.getToken().trim().length() <= 0 || request.getCliente() == null
                 || request.getCliente().getId() == null || request.getCliente().getId().trim().length() <= 0) {
@@ -113,15 +114,15 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    item = mapper.readValue(response.getEntityInputStream(), CustomerDTO.class);
+                    item = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), CustomerDTO.class);
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
                 }
@@ -133,7 +134,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -146,7 +147,7 @@ public class FacadeFelix implements IFacadeAlea {
 
     public CustomerDTO obtenerClienteExternalID(RequestCustomer request) throws RESTAleaException {
         CustomerDTO item = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         // validaciones genericas
         validar(request);
@@ -164,15 +165,15 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    item = mapper.readValue(response.getEntityInputStream(), CustomerDTO.class);
+                    item = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), CustomerDTO.class);
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
                 }
@@ -183,7 +184,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -205,7 +206,7 @@ public class FacadeFelix implements IFacadeAlea {
      */
     public void eliminarExternalID(RequestCustomer request) throws RESTAleaException {
         CustomerDTO item = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         try {
             item = obtenerClienteExternalID(request);
@@ -218,9 +219,9 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -229,7 +230,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -239,7 +240,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void nuevoCliente(RequestCustomer request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         try {
             if (!StringUtils.isBlank(request.getClienteNew().getAddress()))
@@ -250,9 +251,9 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -261,7 +262,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -271,7 +272,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void actualizarCliente(RequestCustomer request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
         CustomerDTO cliente = null;
         validar(request);
 
@@ -294,9 +295,9 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -305,7 +306,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -316,24 +317,25 @@ public class FacadeFelix implements IFacadeAlea {
 
     public List<ProductPackageTemplateDTO> obtenerPackagesTemplate(RequestPackage request) throws RESTAleaException {
         List<ProductPackageTemplateDTO> list = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         validar(request);
 
         response = RESTClient.get.doRequest(request.getToken(), request.getUrlBase() + "/product_package_template");
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    // mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-                    list = mapper.readValue(response.getEntityInputStream(), new TypeReference<List<ProductPackageTemplateDTO>>() {
-                    });
+                    // mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    list = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()),
+                            new TypeReference<List<ProductPackageTemplateDTO>>() {
+                            });
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
                 }
@@ -341,7 +343,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -352,22 +354,22 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public ConfigurationVoIpDTO obtenerConfiguracionVoIp(RequestFelixDTO request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         validar(request);
 
         response = RESTClient.get.doRequest(request.getToken(), request.getUrlBase() + "/configuration/voip");
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    return mapper.readValue(response.getEntityInputStream(), new TypeReference<ConfigurationVoIpDTO>() {
+                    return mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), new TypeReference<ConfigurationVoIpDTO>() {
                     });
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
@@ -375,7 +377,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -386,25 +388,26 @@ public class FacadeFelix implements IFacadeAlea {
 
     public List<ProductPackageGroupDTO> obtenerTodosPackagesGroups(RequestPackage request) throws RESTAleaException {
         List<ProductPackageGroupDTO> list = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         validar(request);
 
         response = RESTClient.get.doRequest(request.getToken(), request.getUrlBase() + "/product_package_group");
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
                     // mapper.setVisibility(JsonMethod.FIELD, Visibility.ANY);
-                    // mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-                    list = mapper.readValue(response.getEntityInputStream(), new TypeReference<List<ProductPackageGroupDTO>>() {
-                    });
+                    // mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    list = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()),
+                            new TypeReference<List<ProductPackageGroupDTO>>() {
+                            });
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
                 }
@@ -413,7 +416,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -433,7 +436,7 @@ public class FacadeFelix implements IFacadeAlea {
      */
     public ProductPackageGroupDTO obtenerPackagesGroup(RequestPackage request) throws RESTAleaException {
         ProductPackageGroupDTO item = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
         boolean idCompleto = false;
 
         validar(request);
@@ -457,16 +460,16 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 // mapper.setVisibility(JsonMethod.FIELD, Visibility.ANY);
                 try {
-                    item = mapper.readValue(response.getEntityInputStream(), ProductPackageGroupDTO.class);
+                    item = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ProductPackageGroupDTO.class);
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
                 }
@@ -474,7 +477,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -487,7 +490,7 @@ public class FacadeFelix implements IFacadeAlea {
 
     @Override
     public void addProductPackageGroup(RequestPackage request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
         validar(request);
 
         if (StringUtils.isBlank(request.getCustomerID()) || request.getPpGroupUpdate() == null) {
@@ -503,7 +506,7 @@ public class FacadeFelix implements IFacadeAlea {
             throw new RESTAleaException(e);
         }
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -511,11 +514,11 @@ public class FacadeFelix implements IFacadeAlea {
                 break;
             default:
                 ObjectMapper mapper = new ObjectMapper();
-                mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -525,7 +528,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void actualizarProductPackageGroup(RequestPackage request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
         validar(request);
 
         if (request.getProductPacakgeGroup() == null || StringUtils.isBlank(request.getProductPacakgeGroup().getId())
@@ -540,7 +543,7 @@ public class FacadeFelix implements IFacadeAlea {
             throw new RESTAleaException(e);
         }
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -548,11 +551,11 @@ public class FacadeFelix implements IFacadeAlea {
                 break;
             default:
                 ObjectMapper mapper = new ObjectMapper();
-                mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -579,22 +582,22 @@ public class FacadeFelix implements IFacadeAlea {
 
     public List<DialContextDTO> obtenerDialContext(RequestPackage request) throws RESTAleaException {
         List<DialContextDTO> list = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         validar(request);
 
         response = RESTClient.get.doRequest(request.getToken(), request.getUrlBase() + "/dial_context");
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    list = mapper.readValue(response.getEntityInputStream(), new TypeReference<List<DialContextDTO>>() {
+                    list = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), new TypeReference<List<DialContextDTO>>() {
                     });
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
@@ -603,7 +606,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -615,7 +618,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void provisionarONT(RequestHuawei request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
         validar(request);
 
         if (request.getOnt() == null || StringUtils.isBlank(request.getOnt().getSerial_number())) {
@@ -628,7 +631,7 @@ public class FacadeFelix implements IFacadeAlea {
             throw new RESTAleaException(e);
         }
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -636,11 +639,11 @@ public class FacadeFelix implements IFacadeAlea {
                 break;
             default:
                 ObjectMapper mapper = new ObjectMapper();
-                mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -659,7 +662,7 @@ public class FacadeFelix implements IFacadeAlea {
      * @throws RESTAleaException
      */
     public void desprovisionarONT(RequestHuawei request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         try {
             response = RESTClient.delete.doRequest(request.getToken(),
@@ -669,9 +672,9 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -680,7 +683,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -690,7 +693,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void resetONT(RequestHuawei request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
         validar(request);
 
         if (request.getOnt() == null || StringUtils.isBlank(request.getOnt().getSerial_number())) {
@@ -703,7 +706,7 @@ public class FacadeFelix implements IFacadeAlea {
             throw new RESTAleaException(e);
         }
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -711,11 +714,11 @@ public class FacadeFelix implements IFacadeAlea {
                 break;
             default:
                 ObjectMapper mapper = new ObjectMapper();
-                mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -725,7 +728,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void factoryDefaultONT(RequestHuawei request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
         validar(request);
 
         if (request.getOnt() == null || StringUtils.isBlank(request.getOnt().getSerial_number())) {
@@ -738,7 +741,7 @@ public class FacadeFelix implements IFacadeAlea {
             throw new RESTAleaException(e);
         }
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -746,11 +749,11 @@ public class FacadeFelix implements IFacadeAlea {
                 break;
             default:
                 ObjectMapper mapper = new ObjectMapper();
-                mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -760,7 +763,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void registrarCPEenACS(RequestHuawei request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         if (request.getCpeDTO() == null || request.getCpeDTO().getHuawei_gpon() == null
                 || StringUtils.isBlank(request.getCpeDTO().getHuawei_gpon().getCpe_id())) {
@@ -774,9 +777,9 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -785,7 +788,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -795,7 +798,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void eliminarCPEenACS(RequestHuawei request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         if (request.getCpeDTO() == null || request.getCpeDTO().getHuawei_gpon() == null
                 || StringUtils.isBlank(request.getCpeDTO().getHuawei_gpon().getCpe_id())) {
@@ -809,9 +812,9 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -820,7 +823,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -830,7 +833,7 @@ public class FacadeFelix implements IFacadeAlea {
     }
 
     public void eliminarPPG(RequestPackage request) throws RESTAleaException {
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         if (request.getProductPacakge() == null || StringUtils.isBlank(request.getProductPacakge().getId())) {
             throw new RESTAleaException("Faltan parametros");
@@ -844,9 +847,9 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
@@ -855,7 +858,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -897,7 +900,7 @@ public class FacadeFelix implements IFacadeAlea {
 
     public CPEStatusDTO cpeStatus(RequestCPEStatus request) throws RESTAleaException {
         CPEStatusDTO status = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         // validaciones genericas
         validar(request);
@@ -914,15 +917,15 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    status = mapper.readValue(response.getEntityInputStream(), CPEStatusDTO.class);
+                    status = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), CPEStatusDTO.class);
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
                 }
@@ -933,7 +936,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
@@ -946,7 +949,7 @@ public class FacadeFelix implements IFacadeAlea {
 
     public CustomerTechnicalInfoReportDTO customerTechnicalInfoReport(RequestCustomerTechnicalInfoReport request) throws RESTAleaException {
         CustomerTechnicalInfoReportDTO report = null;
-        ClientResponse response = null;
+        ClassicHttpResponse response = null;
 
         // validaciones genericas
         validar(request);
@@ -964,15 +967,15 @@ public class FacadeFelix implements IFacadeAlea {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-        RESTResponseCode code = RESTResponseCode.inverse(response.getStatus());
+        RESTResponseCode code = RESTResponseCode.inverse(response.getCode());
         switch (code) {
             case R200:
             case R201:
             case R204:
                 try {
-                    report = mapper.readValue(response.getEntityInputStream(), CustomerTechnicalInfoReportDTO.class);
+                    report = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), CustomerTechnicalInfoReportDTO.class);
                 } catch (Exception e) {
                     throw new RESTAleaException(e);
                 }
@@ -983,7 +986,7 @@ public class FacadeFelix implements IFacadeAlea {
             default:
                 ErrorDTO error = null;
                 try {
-                    error = mapper.readValue(response.getEntityInputStream(), ErrorDTO.class);
+                    error = mapper.readValue(IOUtils.toByteArray(response.getEntity().getContent()), ErrorDTO.class);
                     request.setError(error);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);

@@ -3,7 +3,7 @@ package es.gossan.alea.felix.rest.dto;
 import java.io.Serializable;
 import java.util.Collection;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 /**
  * json: { "number_of_lines": 1, "technology": "voip", "id": 1, "label": "voip_1" }

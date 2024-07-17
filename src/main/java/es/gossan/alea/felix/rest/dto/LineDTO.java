@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 /**
  * json { "pbx_id": null, "digitmap": null, "hide_caller": false, "cli_index": 1, "dial_context": null, "no_proxy": null, "mailbox_active": false,

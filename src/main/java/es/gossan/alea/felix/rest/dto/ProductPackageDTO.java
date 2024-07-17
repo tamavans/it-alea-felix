@@ -3,7 +3,7 @@ package es.gossan.alea.felix.rest.dto;
 import java.util.Collection;
 import java.util.Map;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 /**
  * json: "product_packages": [ { "cpe_id": null, "technology": "voip", "lines": [{ "pbx_id": null, "digitmap": null, "hide_caller": false,

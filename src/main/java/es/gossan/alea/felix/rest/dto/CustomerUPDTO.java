@@ -1,6 +1,6 @@
 package es.gossan.alea.felix.rest.dto;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 @XmlRootElement
 public class CustomerUPDTO {

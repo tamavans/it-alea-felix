@@ -3,7 +3,7 @@ package es.gossan.alea.felix.rest.dto;
 import java.io.Serializable;
 import java.util.Collection;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 /**
  * json: { "product_packages": [{ "cpe_id": "48575443b110250e", "wifi_password": null, "template": { "technology": "huawei_gpon", "id": 4, "service":
