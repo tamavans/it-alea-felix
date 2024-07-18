@@ -14,6 +14,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.alea.felix.rest.exception.RESTAleaException;
+import es.gossan.helpers.http.GosConnectionException;
+import es.gossan.helpers.http.HTTPUtils;
 
 public enum RESTClient {
 
