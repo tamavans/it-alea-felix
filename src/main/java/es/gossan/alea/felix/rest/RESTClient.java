@@ -7,7 +7,8 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -32,7 +33,7 @@ public enum RESTClient {
     // Devuelve los verbos HTTP que el servidor soporta para un recurso
     options;
 
-    private static final Logger logger = Logger.getLogger(RESTClient.class);
+    private static final Logger logger = LoggerFactory.getLogger(RESTClient.class);
 
     private RESTClient() {
     }

@@ -9,7 +9,8 @@ import java.util.List;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.ClassicHttpResponse;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -34,7 +35,7 @@ import es.gossan.alea.felix.rest.request.RequestPackage;
 
 public class FacadeFelix implements IFacadeAlea {
 
-    private static final Logger logger = Logger.getLogger(FacadeFelix.class);
+    private static final Logger logger = LoggerFactory.getLogger(FacadeFelix.class);
 
     public FacadeFelix() {
     }
